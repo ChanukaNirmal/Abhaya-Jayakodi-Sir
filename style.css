@@ -1,0 +1,701 @@
+/* ============================================================
+   LASSANA PREMIUM — Auto Animated Gallery
+   Zero dependencies · Runs locally
+   ============================================================ */
+
+:root {
+  --gold: #e8c98a;
+  --gold-soft: rgba(232, 201, 138, .55);
+  --ink: #08080c;
+  --glass: rgba(18, 18, 24, .62);
+  --border: rgba(232, 201, 138, .22);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: #f4efe6;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* ---------- Premium animated backdrop ---------- */
+.premium-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 20% 15%, #1b1724 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 85%, #1d1620 0%, transparent 55%),
+    linear-gradient(135deg, #09090e 0%, #121016 50%, #09090d 100%);
+  overflow: hidden;
+}
+
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: .48;
+  will-change: transform;
+}
+.aurora-1 {
+  width: 60vw; height: 60vw;
+  left: -18vw; top: -22vw;
+  background: radial-gradient(circle, rgba(196, 152, 86, .38), transparent 68%);
+  animation: drift1 26s ease-in-out infinite alternate;
+}
+.aurora-2 {
+  width: 55vw; height: 55vw;
+  right: -16vw; bottom: -24vw;
+  background: radial-gradient(circle, rgba(128, 86, 154, .34), transparent 68%);
+  animation: drift2 32s ease-in-out infinite alternate;
+}
+.aurora-3 {
+  width: 42vw; height: 42vw;
+  left: 35vw; top: 30vh;
+  background: radial-gradient(circle, rgba(212, 168, 122, .20), transparent 70%);
+  animation: drift3 22s ease-in-out infinite alternate;
+}
+
+@keyframes drift1 { to { transform: translate(22vw, 18vh) scale(1.25); } }
+@keyframes drift2 { to { transform: translate(-20vw, -16vh) scale(1.2); } }
+@keyframes drift3 { to { transform: translate(-18vw, 14vh) scale(1.35); } }
+
+.bg-grain {
+  position: absolute;
+  inset: 0;
+  opacity: .055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.gold-dust { position: absolute; inset: 0; }
+.dust {
+  position: absolute;
+  width: var(--s); height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff4d8, rgba(232, 201, 138, 0));
+  opacity: .0;
+  animation: dustFloat var(--d) linear infinite;
+  animation-delay: var(--delay);
+  will-change: transform, opacity;
+}
+@keyframes dustFloat {
+  0%   { transform: translate3d(0, 10vh, 0) scale(.6); opacity: 0; }
+  25%  { opacity: var(--o); }
+  75%  { opacity: var(--o); }
+  100% { transform: translate3d(var(--x), -30vh, 0) scale(1.3); opacity: 0; }
+}
+
+/* ---------- Stage ---------- */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 52%, rgba(4, 4, 8, .42) 100%),
+    linear-gradient(180deg, rgba(6, 6, 10, .32) 0%, transparent 18%, transparent 80%, rgba(6, 6, 10, .48) 100%);
+}
+
+.sheen {
+  position: fixed;
+  inset: -40%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 44%, rgba(255, 236, 198, .055) 50%, transparent 56%);
+  animation: sheenSweep 14s ease-in-out infinite;
+}
+@keyframes sheenSweep {
+  0%, 55% { transform: translateX(-55%); }
+  100%    { transform: translateX(55%); }
+}
+
+img { display: block; -webkit-user-drag: none; }
+
+/* Shared Ken Burns motion */
+@keyframes kb1 {
+  0%   { transform: scale(1.04) translate3d(-1.6%, -1.2%, 0); }
+  50%  { transform: scale(1.16) translate3d(1.4%, .8%, 0); }
+  100% { transform: scale(1.07) translate3d(-.6%, 1.5%, 0); }
+}
+@keyframes kb2 {
+  0%   { transform: scale(1.12) translate3d(1.5%, 1%, 0); }
+  50%  { transform: scale(1.02) translate3d(-1.3%, -1.4%, 0); }
+  100% { transform: scale(1.14) translate3d(1%, -1%, 0); }
+}
+@keyframes tileGlow {
+  0%, 84%, 100% { filter: brightness(1) saturate(1); }
+  91%           { filter: brightness(1.22) saturate(1.14); }
+}
+
+/* ============================================================
+   MODE 1 — MOSAIC WALL (all images fill the whole screen)
+   ============================================================ */
+.stage.mosaic {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 9), 1fr);
+  grid-template-rows: repeat(var(--rows, 8), 1fr);
+  gap: var(--gap, 3px);
+  width: 100vw;
+  height: 100vh;
+  padding: var(--gap, 3px);
+  background: linear-gradient(135deg, #1a1622, #0d0b12 50%, #201a22);
+}
+.mosaic .tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(232, 201, 138, .12), 0 8px 26px rgba(0, 0, 0, .35);
+  animation: tileGlow var(--glowDur, 12s) ease-in-out infinite;
+  animation-delay: var(--glowDelay, 0s);
+}
+.mosaic .tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: var(--kb, kb1) var(--dur, 16s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+  transition: opacity .7s ease;
+  will-change: transform, opacity;
+}
+.mosaic .tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, rgba(255, 240, 210, .10), transparent 45%, rgba(0, 0, 0, .14));
+  pointer-events: none;
+}
+
+/* ============================================================
+   MODE 2 — CINEMA KEN BURNS (fullscreen crossfade)
+   ============================================================ */
+.stage.cinema, .stage.dissolve { background: #07070b; }
+.cinema-layer, .dissolve-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--fadeDur, 1.8s) var(--ease);
+  will-change: opacity;
+}
+.cinema-layer.active, .dissolve-layer.active { opacity: 1; }
+.cinema-layer img, .dissolve-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: kb1 11s ease-in-out infinite alternate;
+}
+.cinema-layer.active img, .dissolve-layer.active img {
+  animation: kb2 calc(var(--slideDur, 5.5s) + 2.2s) ease-in-out forwards;
+}
+.cinema-caption {
+  position: absolute;
+  left: 50%; bottom: 12vh;
+  transform: translateX(-50%);
+  padding: 10px 26px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(12, 12, 18, .48);
+  backdrop-filter: blur(14px);
+  color: var(--gold);
+  letter-spacing: .28em;
+  font-size: 11px;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity .8s ease;
+  z-index: 2;
+}
+.cinema-caption.show { opacity: 1; }
+
+/* ============================================================
+   MODE 3 — 3D COVERFLOW CAROUSEL
+   ============================================================ */
+.stage.carousel {
+  perspective: 1650px;
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b0a10;
+}
+.carousel-bg {
+  position: absolute;
+  inset: -8%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(46px) brightness(.34) saturate(1.25);
+  transform: scale(1.14);
+  opacity: 0;
+  transition: opacity 2.2s ease;
+}
+.carousel-bg.active { opacity: 1; }
+.carousel-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 16%, rgba(5, 5, 10, .84) 85%);
+}
+.carousel-spotlight {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: min(78vw, 980px);
+  height: min(76vh, 760px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(232, 201, 138, .17) 0%, rgba(128, 86, 154, .09) 42%, transparent 72%);
+  filter: blur(18px);
+  pointer-events: none;
+  animation: spotPulse 7s ease-in-out infinite alternate;
+}
+@keyframes spotPulse {
+  to { transform: translate(-50%, -50%) scale(1.12); opacity: .72; }
+}
+.carousel-floor {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + min(31vh, 295px));
+  width: min(48vw, 580px);
+  height: 64px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(232, 201, 138, .36), transparent 72%);
+  filter: blur(15px);
+  pointer-events: none;
+}
+.cf-card {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: min(26vw, 390px);
+  height: min(60vh, 570px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 201, 138, .28);
+  box-shadow: 0 34px 80px rgba(0, 0, 0, .68), inset 0 0 0 1px rgba(255, 255, 255, .05);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  cursor: pointer;
+  transition: border-color .5s ease, box-shadow .5s ease;
+}
+.cf-card.is-center {
+  border-color: rgba(243, 220, 168, .75);
+  box-shadow: 0 42px 110px rgba(0, 0, 0, .74), 0 0 65px rgba(232, 201, 138, .24), inset 0 0 0 1px rgba(255, 240, 210, .2);
+}
+.cf-card img {
+  width: 100%; height: 100%; object-fit: cover;
+  transform: scale(1.04);
+}
+.cf-card.is-center img { animation: kb1 12s ease-in-out infinite alternate; }
+.cf-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(140deg, rgba(255, 240, 210, .14), transparent 42%, rgba(0, 0, 0, .26));
+  pointer-events: none;
+}
+.carousel-caption {
+  position: absolute;
+  left: 50%; bottom: 11vh;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 30;
+  pointer-events: none;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .8);
+}
+.carousel-progress {
+  width: 220px; height: 2px;
+  border-radius: 2px;
+  background: rgba(232, 201, 138, .2);
+  overflow: hidden;
+}
+.carousel-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transition: width .5s ease;
+}
+
+/* ============================================================
+   MODE 4 — FLOATING CASCADE CARDS
+   ============================================================ */
+.stage.cascade { background: #0b0a10; }
+.cascade-bg {
+  position: absolute;
+  inset: -4%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  filter: blur(26px) brightness(.42);
+  transform: scale(1.08);
+}
+.cascade-bg img { width: 100%; height: 100%; object-fit: cover; }
+.cascade-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(8, 8, 14, .28), rgba(6, 6, 10, .82));
+}
+.cascade-card {
+  position: absolute;
+  width: var(--w, 190px);
+  height: var(--h, 240px);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 201, 138, .35);
+  background: #14121a;
+  padding: 7px 7px 30px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, .55);
+  will-change: transform, opacity;
+  transition: opacity .5s ease;
+}
+.cascade-card {
+  animation: cascadeFloat var(--floatDur, 9s) ease-in-out infinite alternate;
+  animation-delay: var(--floatDelay, 0s);
+}
+@keyframes cascadeFloat {
+  0%   { transform: rotate(var(--rot, 0deg)) translate3d(0, 0, 0); }
+  50%  { transform: rotate(calc(var(--rot, 0deg) + 2.5deg)) translate3d(var(--dx, 14px), var(--dy, -18px), 0); }
+  100% { transform: rotate(calc(var(--rot, 0deg) - 2deg)) translate3d(calc(var(--dx, 14px) * -1), calc(var(--dy, -18px) * 1.1), 0); }
+}
+.cascade-card .frame {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  border-radius: 7px;
+}
+.cascade-card img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: opacity .6s ease, transform .8s var(--ease);
+}
+.cascade-card::after {
+  content: "✦";
+  position: absolute;
+  left: 0; right: 0; bottom: 7px;
+  text-align: center;
+  color: var(--gold-soft);
+  font-size: 12px;
+}
+
+/* ============================================================
+   MODE 5 — 3D FLIP GRID (wave flips across whole screen)
+   ============================================================ */
+.stage.flip {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 9), 1fr);
+  grid-template-rows: repeat(var(--rows, 8), 1fr);
+  gap: 3px;
+  padding: 3px;
+  width: 100vw; height: 100vh;
+  perspective: 1400px;
+  background: #100d16;
+}
+.flip-tile {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform var(--flipDur, .85s) var(--ease);
+  border-radius: 3px;
+}
+.flip-tile.turned { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(232, 201, 138, .12);
+}
+.flip-face img {
+  width: 100%; height: 100%; object-fit: cover;
+  animation: kb1 18s ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+.flip-face.back { transform: rotateY(180deg); }
+
+/* ============================================================
+   MODE 6 — INFINITE MARQUEE STRIPS
+   ============================================================ */
+.stage.marquee {
+  display: flex;
+  flex-direction: column;
+  width: 100vw; height: 100vh;
+  gap: 3px;
+  padding: 3px;
+  background: #120f18;
+}
+.marquee-row {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+.marquee-track {
+  display: flex;
+  gap: 3px;
+  flex: none;
+  min-width: 100%;
+  animation: marqueeMove var(--speed, 46s) linear infinite;
+  animation-direction: var(--dir, normal);
+  will-change: transform;
+}
+@keyframes marqueeMove {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-card {
+  flex: none;
+  width: var(--cw, 150px);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  position: relative;
+  padding: 3px;
+  box-shadow: 0 0 0 1px rgba(232, 201, 138, .18), 0 8px 24px rgba(0, 0, 0, .35);
+  background: #100d16;
+}
+/* Soft blurred fill behind the uncropped photo (no black bars) */
+.marquee-card::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background-image: var(--src);
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) brightness(.42) saturate(1.2);
+  transform: scale(1.3);
+}
+.marquee-card img {
+  position: relative;
+  z-index: 1;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  transition: filter .6s var(--ease);
+}
+.marquee-card:hover img { filter: brightness(1.14) saturate(1.12); }
+
+/* ============================================================
+   MODE 7 — SPLIT SLIDE (dual full-height panels)
+   ============================================================ */
+.stage.split { background: #08080c; }
+.split-panel {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 50.2%;
+  overflow: hidden;
+  transition: transform 1.5s var(--ease);
+}
+.split-panel.left  { left: 0; }
+.split-panel.right { right: 0; }
+.split-panel img {
+  width: 100%; height: 100%; object-fit: cover;
+  animation: kb1 12s ease-in-out infinite alternate;
+}
+.split-panel::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 88%, rgba(232, 201, 138, .25));
+  pointer-events: none;
+}
+.split-panel.right::after {
+  background: linear-gradient(270deg, transparent 88%, rgba(232, 201, 138, .25));
+}
+.split-divider {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, var(--gold), transparent);
+  box-shadow: 0 0 24px var(--gold-soft);
+  z-index: 4;
+}
+
+/* ============================================================
+   UI — Brand, glass dock, loader
+   ============================================================ */
+.brand {
+  position: fixed;
+  top: 22px; left: 26px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(12, 12, 18, .48);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+  transition: opacity .6s ease, transform .6s var(--ease);
+}
+.brand-mark { color: var(--gold); font-size: 14px; }
+.brand-text { font-size: 11px; letter-spacing: .26em; font-weight: 600; }
+.brand-text em { color: var(--gold); font-style: normal; font-weight: 400; }
+.brand-count {
+  font-size: 10px;
+  letter-spacing: .1em;
+  color: rgba(244, 239, 230, .55);
+  border-left: 1px solid var(--border);
+  padding-left: 10px;
+}
+
+.dock-wrap {
+  position: fixed;
+  left: 0; right: 0; bottom: 22px;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  transition: opacity .6s ease, transform .6s var(--ease);
+}
+.dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+}
+.dock-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.dock button {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(244, 239, 230, .78);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: .05em;
+  padding: 8px 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .25s var(--ease);
+}
+.dock button:hover {
+  color: #fff;
+  background: rgba(232, 201, 138, .12);
+  border-color: rgba(232, 201, 138, .25);
+}
+.dock button.active {
+  color: #14100a;
+  background: linear-gradient(135deg, #f3dca8, #d9b16e);
+  border-color: #f3dca8;
+  box-shadow: 0 4px 18px rgba(232, 201, 138, .35);
+  font-weight: 600;
+}
+.dock .state {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .12);
+  margin-left: 3px;
+}
+.dock button.active .state { background: rgba(0, 0, 0, .14); }
+
+.hint {
+  position: fixed;
+  left: 50%; top: 24px;
+  transform: translateX(-50%);
+  z-index: 19;
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: rgba(244, 239, 230, .5);
+  background: rgba(10, 10, 16, .38);
+  border: 1px solid rgba(232, 201, 138, .12);
+  padding: 7px 14px;
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  transition: opacity 1s ease;
+  pointer-events: none;
+}
+.hint b { color: var(--gold); font-weight: 600; }
+
+body.paused *, body.paused *::before, body.paused *::after {
+  animation-play-state: paused !important;
+}
+
+.toast {
+  position: fixed;
+  left: 50%; bottom: 128px;
+  transform: translate(-50%, 10px);
+  z-index: 25;
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(13, 12, 19, .78);
+  backdrop-filter: blur(16px);
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .45s ease, transform .45s var(--ease);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+body.ui-hidden .brand,
+body.ui-hidden .dock-wrap,
+body.ui-hidden .hint { opacity: 0; pointer-events: none; transform: translateY(14px); }
+body.ui-hidden .brand { transform: translateY(-14px); }
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: radial-gradient(circle at center, #17131e, #07070b 70%);
+  transition: opacity .9s ease, visibility .9s ease;
+}
+.loader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-ring {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 201, 138, .18);
+  border-top-color: var(--gold);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-text {
+  font-size: 10px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+@media (max-width: 720px) {
+  .dock button { padding: 7px 9px; font-size: 10px; }
+  .brand { top: 12px; left: 12px; }
+  .hint { display: none; }
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lassana Premium — Auto Animated Gallery</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120f18'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%23e8c98a'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Premium animated background layer (always visible behind / between imagery) -->
+  <div class="premium-bg" aria-hidden="true">
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+    <div class="bg-grain"></div>
+    <div class="gold-dust" id="goldDust"></div>
+  </div>
+
+  <!-- Stage: every animation mode renders inside here -->
+  <main id="stage" class="stage"></main>
+
+  <!-- Soft cinematic vignette + light sweep over the whole screen -->
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="sheen" aria-hidden="true"></div>
+
+  <!-- Minimal floating header -->
+  <header class="brand" id="brand">
+    <span class="brand-mark">✦</span>
+    <span class="brand-text">LASSANA <em>PREMIUM</em></span>
+    <span class="brand-count" id="brandCount"></span>
+  </header>
+
+  <!-- Auto-hiding glass control dock -->
+  <div class="dock-wrap" id="dockWrap">
+    <div class="dock" id="dock">
+      <div class="dock-row modes" id="modeButtons"></div>
+      <div class="dock-row secondary">
+        <button class="pill" id="btnAutoMix" title="Automatically cycle through all animation styles">✦ Auto-Mix <span class="state" id="autoMixState">ON</span></button>
+        <button class="pill" id="btnPlay" title="Play / Pause">⏸ Pause</button>
+        <button class="pill" id="btnSpeed" title="Change animation speed">⚡ Speed <span id="speedLabel">1×</span></button>
+        <button class="pill" id="btnShuffle" title="Shuffle image order">🔀 Shuffle</button>
+        <button class="pill" id="btnFull" title="Fullscreen">⛶ Fullscreen</button>
+        <button class="pill" id="btnHide" title="Hide controls (press H to show)">◌ Hide UI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hint that fades away -->
+  <div class="hint" id="hint">Move mouse for controls · Press <b>H</b> to hide · <b>Space</b> to pause · <b>1–8</b> for styles</div>
+
+  <!-- Loading overlay -->
+  <div class="loader" id="loader">
+    <div class="loader-ring"></div>
+    <div class="loader-text">Preparing your gallery…</div>
+  </div>
+
+  <script src="files.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
